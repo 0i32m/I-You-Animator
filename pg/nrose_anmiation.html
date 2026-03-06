@@ -1,0 +1,270 @@
+<!DOCTYPE html><html>
+<head>
+<meta charset="UTF-8">
+<title>💖 HeartFlix Login 💖</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.6.0/p5.min.js"></script><style>
+body{
+  margin:0;
+  overflow:hidden;
+  font-family:'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  background:black;
+  color:white;
+}
+
+#loginBox{
+  position:absolute;
+  top:50%;
+  left:50%;
+  transform:translate(-50%,-50%);
+  background: rgba(20,20,40,0.85);
+  width:90%;
+  max-width:400px;
+  padding:5%;
+  border-radius:15px;
+  text-align:center;
+  box-shadow: 0 0 30px rgba(255, 77, 109,0.7);
+  transition:0.3s;
+}
+#loginBox:hover{
+  box-shadow: 0 0 50px rgba(255, 77, 109,1);
+}
+
+input{
+  padding:12px;
+  margin:12px 0;
+  width:100%;
+  border:none;
+  border-radius:8px;
+  font-size:16px;
+}
+button{
+  padding:12px 30px;
+  border:none;
+  border-radius:8px;
+  background:#ff4d6d;
+  color:white;
+  font-size:16px;
+  cursor:pointer;
+  transition:0.3s;
+}
+button:hover{
+  background:#ff1a4d;
+  transform:scale(1.05);
+}
+h2{
+  margin-bottom:20px;
+  color:#ffb3c1;
+}
+
+#errorMsg{
+  color:#ff1a4d;
+  margin-top:10px;
+  opacity:0;
+  transition:0.3s;
+}
+
+#welcomeMsg{
+  position:absolute;
+  top:50%;
+  left:50%;
+  transform:translate(-50%,-50%);
+  font-size:8vw;
+  color:#ff4d6d;
+  opacity:0;
+  text-align:center;
+  text-shadow:0 0 3vw #ff4d6d,0 0 6vw #ff1a4d;
+  transition:opacity 0.5s;
+  pointer-events:none;
+}
+
+#signOutBtn{
+  position:absolute;
+  top:2%;
+  right:2%;
+  padding:12px 20px;
+  border:none;
+  border-radius:8px;
+  background:#ff4d6d;
+  color:white;
+  font-size:16px;
+  cursor:pointer;
+  display:none;
+  transition:0.3s;
+}
+#signOutBtn:hover{background:#ff1a4d;transform:scale(1.05);}
+
+#footer{
+  position:fixed;
+  bottom:10px;
+  width:100%;
+  text-align:center;
+  color:#ffb3c1;
+  font-size:14px;
+  font-family:'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  opacity:0.7;
+}
+</style></head><body><div id="loginBox">
+<h2>Login</h2>
+<input id="user" placeholder="Username"><br>
+<input id="pass" type="password" placeholder="Password"><br>
+<button onclick="login()">Login</button>
+<div id="errorMsg">Wrong Username or Password!</div>
+</div><div id="welcomeMsg">Welcome</div>
+<button id="signOutBtn" onclick="signOut()">Sign Out</button>
+<div id="footer">This site was made by Eng.Abdulrhman Eslam</div><script>
+let accounts = {
+  "n": {pass:"0504", char:"N", name:"Nada", orbitCount:12},
+  "r": {pass:"0302", char:"R", name:"Rahma", orbitCount:16},
+  "e": {pass:"9012", char:"E", name:"Eslam", orbitCount:14},
+  "s": {pass:"3456", char:"S", name:"Samar", orbitCount:18}
+};
+
+let centralChar = "N"; 
+let logged=false;
+let flipped=false;
+let orbitHeartsCount=12;
+
+function login(){
+  let u=document.getElementById("user").value;
+  let p=document.getElementById("pass").value;
+  let error=document.getElementById("errorMsg");
+  let welcome=document.getElementById("welcomeMsg");
+  let signOutBtn = document.getElementById("signOutBtn");
+  let footer = document.getElementById("footer");
+
+  if(accounts[u] && accounts[u].pass===p){
+    document.getElementById("loginBox").style.display="none";
+    footer.style.display="none"; // <<< اختفاء الفوتر بعد الدخول
+    logged=true;
+    flipped=false;
+
+    centralChar = accounts[u].char;
+    orbitHeartsCount = accounts[u].orbitCount;
+    welcome.innerHTML = "Welcome " + accounts[u].name + " ❤️";
+    welcome.style.opacity = 1;
+    signOutBtn.style.display = "block";
+
+    setTimeout(()=>{
+      welcome.style.opacity = 0;
+    },1500);
+
+    setTimeout(()=>{flipToHeart()},2500);
+  } else {
+    error.style.opacity=1;
+    setTimeout(()=>{error.style.opacity=0;},1500);
+  }
+}
+
+function signOut(){
+  document.getElementById("loginBox").style.display="block";
+  document.getElementById("signOutBtn").style.display="none";
+  document.getElementById("footer").style.display="block"; // <<< الفوتر يرجع يظهر
+  logged=false;
+  flipped=false;
+  index=0;
+  orbitHearts=[];
+}
+
+function flipToHeart(){flipped=true;}
+
+let heartPoints=[];
+let index=0;
+let textLine="I LOVE YOU";
+let stars=[];
+let orbitHearts=[];
+let beat=1;
+
+function setup(){
+  createCanvas(windowWidth,windowHeight);
+  textAlign(CENTER,CENTER);
+  textSize(min(width,height)/15);
+  noStroke();
+
+  for(let i=0;i<250;i++){stars.push({x:random(width),y:random(height),s:random(1,3),brightness:random(150,255)});}
+
+  let scale=min(width,height)/35;
+  for(let t=0;t<TWO_PI;t+=0.08){
+    let x=16*pow(sin(t),3);
+    let y=-(13*cos(t)-5*cos(2*t)-2*cos(3*t)-cos(4*t));
+    heartPoints.push({x:x*scale, y:y*scale});
+  }
+
+  for(let i=0;i<orbitHeartsCount;i++){orbitHearts.push({angle:random(TWO_PI), radius:120+random(-20,20), speed:0.015+random(0,0.01)});}
+}
+
+function draw(){
+  background(10,10,30);
+  drawStars();
+  drawMoon();
+
+  if(!logged || !flipped){return;}
+
+  beat=1+sin(frameCount*0.05)*0.05;
+
+  push();
+  translate(width/2,height/2);
+  scale(beat);
+
+  for(let i=0;i<index;i++){
+    let p=heartPoints[i];
+    fill(255,100+sin(frameCount*0.05)*155,150+cos(frameCount*0.05)*105);
+    text(textLine,p.x,p.y);
+  }
+  pop();
+
+  if(index<heartPoints.length){index++;}
+  else{
+    drawCenter();
+    drawOrbitHearts();
+    drawMessage();
+  }
+}
+
+function drawStars(){
+  for(let s of stars){
+    fill(s.brightness);
+    ellipse(s.x,s.y,s.s);
+    s.y+=0.3;
+    if(s.y>height){s.y=0;s.x=random(width);}
+  }
+}
+
+function drawMoon(){
+  fill(240,240,220,200);
+  ellipse(width-150,120,90);
+}
+
+function drawCenter(){
+  push();
+  translate(width/2,height/2);
+  scale(1+0.05*sin(frameCount*0.1));
+  fill(255,220,220);
+  textSize(min(width,height)/10);
+  text(centralChar,0,0);
+  pop();
+}
+
+function drawOrbitHearts(){
+  if(orbitHearts.length!==orbitHeartsCount){
+    orbitHearts=[];
+    for(let i=0;i<orbitHeartsCount;i++){orbitHearts.push({angle:random(TWO_PI), radius:120+random(-20,20), speed:0.015+random(0,0.01)});}
+  }
+
+  for(let h of orbitHearts){
+    let x = width/2 + cos(h.angle)*h.radius;
+    let y = height/2 + sin(h.angle)*h.radius;
+    fill(255,0,0,200);
+    textSize(min(width,height)/30);
+    text("❤",x,y);
+    h.angle += h.speed;
+  }
+}
+
+function drawMessage(){
+  fill(255,180,180);
+  textSize(min(width,height)/25);
+  text("For " + centralChar + " ❤️", width/2, height/2 + 160);
+}
+</script></body>
+</html>
